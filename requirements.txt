@@ -8,5 +8,6 @@ tensorflow
 pillow
 nltk
 torch
-transformers
+transformers==4.57.1
 openai
+google-genai
