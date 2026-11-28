@@ -72,6 +72,7 @@ Therefore, Recall is an important evaluation metric because identifying customer
 ## Project Structure
 
 ```text
+
 RetailMind_AI/
 │
 ├── data/
@@ -79,6 +80,7 @@ RetailMind_AI/
 │   │   ├── styles.csv
 │   │   └── images/
 │   ├── Reviews.csv
+│   ├── product_policy.txt
 │   └── WA_Fn-UseC_-Telco-Customer-Churn.csv
 │
 ├── notebooks/
@@ -106,7 +108,9 @@ RetailMind_AI/
 │   ├── Day10_seq2seq_attention.py
 │   ├── Day11_gan_vae_image_augmentation.py
 │   ├── Day12_nlp_sentiment.py
-│   └── Day13_bert_text_intelligence.py
+│   ├── Day13_bert_text_intelligence.py
+│   ├── Day14_llm_apps.py
+│   └── Day15_diffusion_marketing.py
 │
 ├── models/
 │   ├── day1_logistic_regression_churn.joblib
@@ -124,18 +128,10 @@ RetailMind_AI/
 │   ├── day12_sentiment_pipeline.joblib
 │   │
 │   ├── day13_bert_sentiment/
-│   │   ├── config.json
-│   │   ├── model.safetensors
-│   │   ├── tokenizer.json
-│   │   ├── tokenizer_config.json
-│   │   └── vocab.txt
+│   ├── day13_bert_ticket_routing/
+│   ├── day14_summarization/
 │   │
-│   └── day13_bert_ticket_routing/
-│       ├── config.json
-│       ├── model.safetensors
-│       ├── tokenizer.json
-│       ├── tokenizer_config.json
-│       └── vocab.txt
+│   └── day15_stable_diffusion/
 │
 ├── output/
 │   ├── day1_eda_summary.txt
@@ -165,11 +161,16 @@ RetailMind_AI/
 │   ├── day12_metrics.txt
 │   ├── day13_sentiment_comparison.csv
 │   ├── day13_ticket_classification.csv
-│   └── day13_metrics.txt
+│   ├── day13_metrics.txt
+│   ├── day14_product_summaries.csv
+│   ├── day15_test_image.png
+│   ├── day15_product_15970_seed_42.png
+│   └── day15_prompt_library.csv
 │
 ├── README.md
 ├── requirements.txt
 └── .gitignore
+
 ```
 
 *Note: All trained model artifacts are stored in `models/` and all evaluation results, predictions, histories, and visualizations are stored in `output/`, both prefixed with the corresponding day name.*
@@ -1643,6 +1644,497 @@ Implement transformer-based text classification using BERT for sentiment analysi
 - Accuracy improvements are not guaranteed with this small dataset.
 
 **Note:** This implementation uses BERT for both sentiment analysis and ticket classification. The Day 12 classical NLP pipeline was retained as the baseline for comparison.
+
+
+# Day 14 – LLM Applications: Review Summarization and Product Support Chatbot
+
+## Objective
+
+The objective of Day 14 was to explore Large Language Model (LLM) applications by building a product review summarization system and an AI-powered customer support chatbot.
+
+The implementation focuses on:
+
+- Summarizing customer reviews using a pretrained Hugging Face summarization model.
+- Generating product-wise review summaries.
+- Integrating the OpenAI API for chatbot responses.
+- Building a product support chatbot using product information and store policies.
+- Using prompt templates to guide chatbot responses.
+- Maintaining conversation history during a chat session.
+- Saving the pretrained summarization model locally for reuse.
+
+## Technologies Used
+
+- Python
+- Pandas
+- Hugging Face Transformers
+- PyTorch
+- OpenAI API
+- DistilBART
+- Google Colab / VS Code
+- CSV and TXT files
+
+## Dataset and Input Files
+
+### 1. Customer Reviews Dataset
+
+**File:** `data/Reviews.csv`
+
+The existing customer reviews dataset was used for review summarization.
+
+The script identifies the review text and product ID columns from the dataset.
+
+### 2. Product Information and Store Policies
+
+**File:** `data/product_policy.txt`
+
+A sample product catalog and store policy document was created for chatbot testing.
+
+It contains fictional product information, including:
+
+- Wireless Bluetooth Headphones – BTH100
+- Smart Fitness Watch – SFW200
+- Portable Bluetooth Speaker – PBS300
+- Stainless Steel Water Bottle – SWB400
+- Ergonomic Office Chair – EOC500
+
+The document also contains sample policies related to:
+
+- Shipping and delivery
+- Returns and refunds
+- Product warranties
+- Customer support
+
+These are demonstration details created for the project, not actual retail policies.
+
+## Implementation
+
+### 1. Customer Review Summarization
+
+A pretrained Hugging Face summarization model was used to summarize customer reviews.
+
+**Model:** `sshleifer/distilbart-cnn-6-6`
+
+The model was loaded using the Transformers summarization pipeline.
+
+The implementation selects the five products with the highest number of reviews and processes up to five reviews per product.
+
+The combined review text is passed to the summarization model to generate a short summary.
+
+### 2. Model Persistence
+
+The pretrained summarization model and tokenizer are saved inside:
+
+`models/day14_summarization/`
+
+Before downloading the model, the script checks whether a previously saved model exists.
+
+- If the model exists, it loads the model from the local directory.
+- Otherwise, it downloads the pretrained model and saves it locally.
+
+This avoids downloading the same model repeatedly.
+
+The summarization pipeline uses PyTorch and CPU execution (`device=-1`).
+
+### 3. Product Review Summary Generation
+
+For each selected product, the system generates a summary from its customer reviews.
+
+The generated summaries are saved in:
+
+`output/day14_product_summaries.csv`
+
+The CSV contains:
+
+| Column | Description |
+|---|---|
+| ProductId | Unique product identifier |
+| Review_Count | Total number of reviews for the product |
+| Summary | Generated summary of customer reviews |
+
+### 4. OpenAI API Integration
+
+The OpenAI API was integrated to generate chatbot responses.
+
+The API key is read from the environment variable:
+
+`OPENAI_API_KEY`
+
+The chatbot uses the `gpt-4o-mini` model to answer customer questions.
+
+The API key is not hardcoded in the Python source code.
+
+### 5. Product Support Chatbot
+
+An interactive customer support chatbot was implemented using the OpenAI API.
+
+The chatbot uses three main sources of information:
+
+1. Product metadata from the reviews dataset.
+2. Generated product review summaries.
+3. Product and store policies from `product_policy.txt`.
+
+The selected product information and review summary are combined with the policy document to create the chatbot's context.
+
+### 6. Prompt Template
+
+A system prompt is used to define the chatbot's behavior.
+
+The prompt instructs the chatbot to:
+
+- Answer using the provided product information and policies.
+- Avoid inventing product details or store policies.
+- Clearly mention when requested information is unavailable.
+- Provide helpful and professional responses.
+
+This helps ground chatbot answers in the supplied context.
+
+### 7. Conversation History
+
+The chatbot maintains conversation history using a message list.
+
+Each user message and assistant response is appended to the conversation.
+
+The previous messages are passed along with the next request so the chatbot can maintain context throughout the current session.
+
+The conversation history is maintained in memory and is not permanently stored after the program exits.
+
+## Project Structure
+
+```text
+RetailMind_AI/
+│
+├── data/
+│   ├── Reviews.csv
+│   └── product_policy.txt
+│
+├── src/
+│   └── Day14_llm_apps.py
+│
+├── models/
+│   └── day14_summarization/
+│
+└── output/
+    └── day14_product_summaries.csv
+```
+
+**Note:** The downloaded summarization model is stored locally under `models/day14_summarization/`. Model files are excluded from GitHub to avoid committing large pretrained weights.
+
+## Installation
+
+Install the required libraries:
+
+```bash
+pip install pandas transformers==4.57.1 torch openai
+```
+
+The implementation uses PyTorch for the summarization pipeline.
+
+The summarization pipeline explicitly uses the PyTorch framework to avoid TensorFlow/Keras compatibility issues.
+
+## OpenAI API Configuration
+
+Set your OpenAI API key as an environment variable.
+
+**Windows PowerShell:**
+
+```powershell
+$env:OPENAI_API_KEY="your_api_key"
+```
+
+Do not hardcode or upload your API key to GitHub.
+
+## Execution Steps
+
+1. Ensure that `Reviews.csv` is available inside the `data/` directory.
+2. Create the `product_policy.txt` file with sample product and store policy information.
+3. Install the required Python libraries.
+4. Set the `OPENAI_API_KEY` environment variable.
+5. Execute the script:
+
+```bash
+python src/Day14_llm_apps.py
+```
+
+6. The script loads the customer reviews dataset.
+7. It loads or downloads the pretrained summarization model.
+8. It summarizes reviews for the top five products.
+9. It saves the generated summaries in the `output/` directory.
+10. Enter a product ID when prompted to start the chatbot.
+11. Ask product-related or policy-related questions.
+12. Type `exit` to end the conversation.
+
+## Important Implementation Notes
+
+### Transformers Compatibility
+
+During implementation, the latest Transformers version caused compatibility issues with the summarization pipeline.
+
+The implementation was adjusted to use:
+
+- `transformers==4.57.1`
+- `framework="pt"` to explicitly select PyTorch.
+
+This avoided relying on TensorFlow/Keras for summarization.
+
+### Model Storage
+
+Hugging Face normally caches downloaded models outside the project directory.
+
+To maintain the project structure, the pretrained model and tokenizer are explicitly saved under:
+
+`models/day14_summarization/`
+
+### API Dependency
+
+Unlike the local Hugging Face summarization model, chatbot responses require an active internet connection and a valid OpenAI API key.
+
+OpenAI API usage may incur charges depending on usage and account pricing.
+
+## Conclusion
+
+Day 14 provided practical experience with Large Language Model applications.
+
+A pretrained DistilBART model was used to summarize customer reviews, while the OpenAI API was integrated to develop a product support chatbot.
+
+The implementation explored review summarization, prompt engineering, context grounding, API integration, conversation history, and local model persistence.
+
+This completed the Day 14 LLM application implementation in the RetailMind AI project.
+
+
+
+# Day 15 – Marketing Image Generation using Stable Diffusion
+
+## Objective
+
+The objective of Day 15 was to explore text-to-image generation using a pretrained Stable Diffusion model and generate marketing images for fashion products using product metadata.
+
+The implementation focuses on:
+- Loading a pretrained Stable Diffusion model.
+- Creating dynamic prompts using product metadata.
+- Applying negative prompts to avoid unwanted image characteristics.
+- Controlling image generation using guidance scale.
+- Using fixed random seeds for reproducible generation.
+- Saving generated marketing images and prompt details.
+
+## Environment and Execution
+
+The implementation was developed and executed using **Google Colab with a GPU runtime**.
+
+Since the local development machine did not have a dedicated GPU, Google Colab was used to run Stable Diffusion efficiently.
+
+Google Drive was mounted in Colab to access the RetailMind AI project files and persist generated models and outputs.
+
+**Execution environment:**
+- Platform: Google Colab
+- Hardware: NVIDIA GPU (T4, when available)
+- Framework: PyTorch
+- Image generation library: Hugging Face Diffusers
+- Pretrained model: Stable Diffusion v1.5
+
+## Technologies Used
+
+- Python
+- PyTorch
+- Hugging Face Diffusers
+- Transformers
+- Accelerate
+- Safetensors
+- Pandas
+- Stable Diffusion v1.5
+- Google Colab
+- Google Drive
+
+## Dataset
+
+The implementation uses the existing Fashion Product Images dataset.
+
+**Dataset file:**
+`data/fashion-product-images-small/styles.csv`
+
+The following product metadata fields were used to construct prompts:
+
+| Column | Description |
+|---|---|
+| id | Unique product ID |
+| productDisplayName | Product name |
+| articleType | Product category |
+| usage | Product usage or style |
+| season | Product season |
+
+The CSV file contained some malformed rows with inconsistent numbers of fields. These rows were skipped during loading using Pandas' Python CSV parser with `on_bad_lines="warn"`.
+
+The original dataset was not modified.
+
+## Implementation
+
+### 1. Loading the Pretrained Model
+
+The pretrained Stable Diffusion v1.5 model was loaded using the Hugging Face Diffusers library.
+
+The model was loaded using FP16 precision (`torch.float16`) to reduce GPU memory usage.
+
+The model was saved locally inside the project's models directory in Google Drive so that it could be reused without downloading it again.
+
+**Model directory:**
+`models/day15_stable_diffusion/`
+
+### 2. Product Metadata-Based Prompt Generation
+
+Instead of manually writing a separate prompt for every product, prompts were dynamically constructed using product metadata.
+
+The following fields were used:
+- Product name
+- Article type
+- Usage
+- Season
+
+**Example product:**
+
+| Field | Value |
+|---|---|
+| Product ID | 15970 |
+| Product Name | Turtle Check Men Navy Blue Shirt |
+| Category | Shirts |
+| Usage | Casual |
+| Season | Fall |
+
+**Generated prompt:**
+
+```text
+Professional marketing photograph of Turtle Check Men Navy Blue Shirt,
+Shirts, Casual style, Fall collection, premium product photography,
+studio lighting, attractive composition, realistic details
+```
+
+### 3. Negative Prompting
+
+Negative prompts were used to discourage unwanted visual characteristics in generated images.
+
+Example negative prompt:
+
+```text
+blurry, low quality, distorted, deformed, watermark, text
+```
+
+### 4. Guidance Scale
+
+The guidance scale was set to `7.5`.
+
+It controls how closely the generated image follows the text prompt.
+
+### 5. Fixed Seed
+
+A fixed random seed of `42` was used during image generation.
+
+This helps make image generation reproducible when the same model, prompt, and generation settings are used.
+
+### 6. Image Generation
+
+The Stable Diffusion pipeline generated images using:
+- 30 inference steps
+- Guidance scale: 7.5
+- Random seed: 42
+- Negative prompting
+- GPU execution
+
+### 7. Saving Generated Outputs
+
+Generated marketing images were saved inside the `output/` directory.
+
+A CSV prompt library was also created to store product details and the prompts used for generation.
+
+## Generated Results
+
+The first marketing image was generated for:
+
+**Product:** Turtle Check Men Navy Blue Shirt
+
+**Product ID:** 15970
+
+**Generated image:**
+
+`output/day15_product_15970_seed_42.png`
+
+The prompt information was saved in:
+
+`output/day15_prompt_library.csv`
+
+A separate test image was also generated while verifying the Stable Diffusion pipeline:
+
+`output/day15_test_image.png`
+
+## Project Structure
+
+```text
+RetailMind_AI/
+│
+├── data/
+│   └── fashion-product-images-small/
+│       └── styles.csv
+│
+├── src/
+│   └── Day15_diffusion_marketing.py
+│
+├── models/
+│   └── day15_stable_diffusion/
+│
+└── output/
+    ├── day15_test_image.png
+    ├── day15_product_15970_seed_42.png
+    └── day15_prompt_library.csv
+```
+
+**Note:** The Stable Diffusion model was downloaded and saved in Google Drive during Colab execution. The large pretrained model files are not intended to be committed to GitHub. The local project can retain `models/.gitkeep` while the model remains in Google Drive.
+
+## Installation
+
+Install the required libraries in the Google Colab environment:
+
+```bash
+pip install -U diffusers transformers accelerate safetensors
+```
+
+PyTorch was used for GPU execution. Google Colab's GPU-compatible PyTorch environment was used.
+
+## Execution Steps
+
+1. Open Google Colab.
+2. Create a notebook.
+3. Select a GPU runtime.
+4. Mount Google Drive.
+5. Navigate to the RetailMind AI project directory.
+6. Install the required libraries.
+7. Authenticate with Hugging Face if required for model access.
+8. Execute the Python script:
+
+```python
+%run src/Day15_diffusion_marketing.py
+```
+
+9. Enter a valid product ID when prompted.
+10. The generated image and prompt information are saved in the `output/` directory.
+
+## Important Observations
+
+- Stable Diffusion is a pretrained text-to-image generative model.
+- Product metadata can be converted into descriptive prompts for marketing image generation.
+- Negative prompts help discourage unwanted image characteristics.
+- Guidance scale controls the influence of the text prompt on the generated image.
+- Fixed seeds help reproduce generation results.
+- GPU execution significantly reduces image generation time compared with CPU execution.
+- Google Colab and Google Drive were used because the local machine did not have a dedicated GPU.
+
+## Conclusion
+
+Day 15 provided practical experience with text-to-image generation using Stable Diffusion.
+
+A pretrained diffusion model was integrated with the Fashion Product Images dataset to generate marketing images using dynamically constructed product prompts.
+
+The implementation also explored negative prompting, guidance scale, fixed seeds, model persistence, and output management.
+
+This completed the Day 15 implementation of the RetailMind AI project.
+
+
 
 
 # Installation and Execution
