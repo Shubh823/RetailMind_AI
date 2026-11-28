@@ -6,3 +6,4 @@ numpy
 xgboost
 tensorflow
 pillow
+nltk
