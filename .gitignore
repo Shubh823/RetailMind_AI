@@ -1,33 +1,36 @@
+
+# Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+
+# Virtual environments
 .venv/
 venv/
-.env
 
-# Dataset
+# Environment variables
+.env
+.env.*
+
+# Dataset files
 data/*.csv
+
+# Image dataset
+data/fashion-product-images-small/
 
 # Trained models
 models/*.pkl
 models/*.joblib
-
-.venv/
-venv/
-__pycache__/
-*.pyc
-.env
-
-data/*.csv
-
-models/*.joblib
-models/*.pkl
-
-*.png
-# Image dataset
-data/fashion-product-images-small/
-
-# Trained computer vision models
 models/*.keras
+!models/.gitkeep
+# Day 13 BERT models
+models/day13_bert_sentiment/
+models/day13_bert_ticket_routing/
 
-# Generated evaluation images
+# Generated output files
+output/*.png
+output/*.csv
+output/*.txt
+output/*.npz
+
+# Generated model and evaluation images
 models/confusion_matrix.png

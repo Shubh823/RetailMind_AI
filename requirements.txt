@@ -7,3 +7,5 @@ xgboost
 tensorflow
 pillow
 nltk
+torch
+transformers

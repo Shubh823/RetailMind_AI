@@ -75,6 +75,10 @@ Therefore, Recall is an important evaluation metric because identifying customer
 RetailMind_AI/
 │
 ├── data/
+│   ├── fashion-product-images-small/
+│   │   ├── styles.csv
+│   │   └── images/
+│   ├── Reviews.csv
 │   └── WA_Fn-UseC_-Telco-Customer-Churn.csv
 │
 ├── notebooks/
@@ -97,12 +101,13 @@ RetailMind_AI/
 │   ├── Day5_compare_models.py
 │   ├── Day6_cnn_image_classification.py
 │   ├── Day7_transfer_learning.py
-│   |── Day8_explainable_vision.py
+│   ├── Day8_explainable_vision.py
 │   ├── Day9_lstm_demand_forecasting.py
-|   ├── Day10_seq2seq_attention.py
-|   |── Day11_gan_vae_image_augmentation.py
-|   └── Day12_nlp_sentiment.py
-|
+│   ├── Day10_seq2seq_attention.py
+│   ├── Day11_gan_vae_image_augmentation.py
+│   ├── Day12_nlp_sentiment.py
+│   └── Day13_bert_text_intelligence.py
+│
 ├── models/
 │   ├── day1_logistic_regression_churn.joblib
 │   ├── day2_decision_tree_champion.joblib
@@ -112,11 +117,26 @@ RetailMind_AI/
 │   ├── day5_churn_ann.keras
 │   ├── day5_churn_ann_preprocessing.joblib
 │   ├── day6_fashion_cnn.keras
-│   |── day7_mobilenetv2_transfer.keras
+│   ├── day7_mobilenetv2_transfer.keras
 │   ├── day9_lstm_demand_forecaster.keras
-|   ├── day10_seq2seq_demand_forecaster.keras
-|   └── day12_sentiment_pipeline.joblib
-|
+│   ├── day9_sales_scaler.joblib
+│   ├── day10_seq2seq_demand_forecaster.keras
+│   ├── day12_sentiment_pipeline.joblib
+│   │
+│   ├── day13_bert_sentiment/
+│   │   ├── config.json
+│   │   ├── model.safetensors
+│   │   ├── tokenizer.json
+│   │   ├── tokenizer_config.json
+│   │   └── vocab.txt
+│   │
+│   └── day13_bert_ticket_routing/
+│       ├── config.json
+│       ├── model.safetensors
+│       ├── tokenizer.json
+│       ├── tokenizer_config.json
+│       └── vocab.txt
+│
 ├── output/
 │   ├── day1_eda_summary.txt
 │   ├── day1_baseline_results.csv
@@ -134,15 +154,19 @@ RetailMind_AI/
 │   ├── day5_ann_results.csv
 │   ├── day5_model_comparison.csv
 │   ├── day6_cnn_confusion_matrix.png
-│   └── day7_transfer_learning_comparison.csv
-|   ├── day9_lstm_forecast_plot.png
+│   ├── day7_transfer_learning_comparison.csv
+│   ├── day9_lstm_forecast_plot.png
+│   ├── day9_lstm_forecast_results.csv
 │   ├── day10_seq2seq_forecast_plot.png
-|   ├── day10_attention_weights.png
-|   ├── day11_synthetic_samples.png
-│   └── day11_accuracy_comparison.csv
+│   ├── day10_attention_weights.png
+│   ├── day11_synthetic_samples.png
+│   ├── day11_accuracy_comparison.csv
 │   ├── day12_informative_terms.csv
-│   └── day12_metrics.txt
-|
+│   ├── day12_metrics.txt
+│   ├── day13_sentiment_comparison.csv
+│   ├── day13_ticket_classification.csv
+│   └── day13_metrics.txt
+│
 ├── README.md
 ├── requirements.txt
 └── .gitignore
@@ -1503,7 +1527,122 @@ Build a sentiment analysis pipeline for Amazon product reviews using classical N
 **Note:** This implementation uses classical NLP techniques and Logistic Regression. BERT and transformer-based models are not implemented in this increment.
 
 
+## Day 13 – BERT & Transformer-Based Text Intelligence
 
+### Objective
+Implement transformer-based text classification using BERT for sentiment analysis and automated support-ticket routing. Compare the BERT sentiment model with the classical TF-IDF and Logistic Regression model developed on Day 12.
+
+### Dataset
+- **Dataset:** Amazon Product Reviews (`data/Reviews.csv`)
+- Reused the dataset from Day 12.
+- Positive reviews: Score 4–5.
+- Negative reviews: Score 1–2.
+- Neutral reviews (Score 3) were excluded.
+- Used a balanced sample of up to 200 reviews per sentiment class, resulting in a maximum of 400 reviews for CPU-friendly training.
+
+### Implementation
+
+**1. BERT Tokenization**
+- Used the pretrained `bert-base-uncased` tokenizer.
+- Converted review text into token IDs and attention masks.
+- Maximum sequence length: 64 tokens.
+- Used padding and truncation to maintain consistent input dimensions.
+
+**2. BERT Sentiment Classification**
+- Loaded the pretrained `bert-base-uncased` model.
+- Added a two-class classification head for Positive and Negative sentiment.
+- Used an 80:20 training and testing split.
+- Froze the pretrained BERT base layers and trained only the classification head to reduce CPU training requirements.
+- Trained for 1 epoch with a batch size of 4.
+
+**3. Comparison with Day 12**
+- Loaded the saved Day 12 TF-IDF and Logistic Regression pipeline.
+- Evaluated both models using the same test reviews.
+- Compared their sentiment classification accuracy.
+
+**4. Support-Ticket Classification**
+- Created four support-ticket categories using keyword-based rules:
+  - Delivery
+  - Refund_Payment
+  - Product_Issue
+  - General
+- Reused the sentiment-trained BERT backbone.
+- Replaced the two-class output layer with a four-class classification head.
+- Trained the ticket classification head using the same small dataset and CPU-friendly settings.
+
+**5. Model Evaluation and Saving**
+- Calculated overall accuracy and individual class accuracy.
+- Saved both BERT models and their tokenizer files.
+- Exported sentiment comparison and ticket classification results.
+
+### Technologies Used
+- Python
+- PyTorch
+- Hugging Face Transformers
+- BERT (`bert-base-uncased`)
+- Pandas
+- NLTK
+- Scikit-learn
+- Joblib
+
+### Model Configuration
+
+| Parameter | Value |
+|---|---|
+| Pretrained Model | bert-base-uncased |
+| Training Device | CPU |
+| Maximum Reviews | 400 |
+| Maximum Sequence Length | 64 |
+| Batch Size | 4 |
+| Epochs | 1 |
+| Train-Test Split | 80:20 |
+| BERT Base Layers | Frozen |
+| Sentiment Classes | 2 |
+| Ticket Categories | 4 |
+
+### Results
+
+**Sentiment Model**
+- Training completed successfully.
+- Training loss recorded: **0.7454**.
+- The trained sentiment model was saved successfully.
+
+**Model Comparison**
+- Compared Day 12 TF-IDF + Logistic Regression against Day 13 BERT.
+- Final accuracy values are available in the generated comparison CSV.
+
+**Ticket Classification**
+- Implemented four-category support-ticket classification.
+- Final ticket-routing accuracy and individual class accuracies are available in the generated evaluation files after successful execution.
+
+### Generated Files
+
+**Models (`models/`)**
+- `day13_bert_sentiment/` – Saved BERT sentiment classification model and tokenizer.
+- `day13_bert_ticket_routing/` – Saved BERT support-ticket classification model and tokenizer.
+
+**Outputs (`output/`)**
+- `day13_sentiment_comparison.csv` – Accuracy comparison between Day 12 and Day 13 sentiment models.
+- `day13_ticket_classification.csv` – Individual ticket-category accuracy.
+- `day13_metrics.txt` – Overall sentiment and ticket-routing evaluation metrics.
+
+### Key Learning Outcomes
+- Understanding pretrained transformer models and BERT architecture.
+- Working with tokenization, input IDs and attention masks.
+- Using transfer learning for text classification.
+- Understanding feature extraction by freezing pretrained model layers.
+- Comparing classical NLP techniques with transformer-based models.
+- Building multi-class text classification for support-ticket routing.
+- Saving and reusing pretrained models using Hugging Face.
+
+### Limitations
+- Training was restricted to a small dataset because the system does not have a GPU.
+- The BERT backbone was frozen; this implementation uses feature extraction rather than full BERT fine-tuning.
+- Support-ticket categories were generated using keyword-based rules rather than manually labelled support-ticket data. Therefore, ticket-routing results should be treated as experimental.
+- Only one training epoch was used to keep CPU execution manageable.
+- Accuracy improvements are not guaranteed with this small dataset.
+
+**Note:** This implementation uses BERT for both sentiment analysis and ticket classification. The Day 12 classical NLP pipeline was retained as the baseline for comparison.
 
 
 # Installation and Execution
