@@ -14,3 +14,8 @@ google-genai
 diffusers
 accelerate
 safetensors
+sentence-transformers 
+faiss-cpu 
+langchain 
+langchain-community 
+langchain-huggingface
