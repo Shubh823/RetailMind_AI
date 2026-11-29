@@ -19,3 +19,5 @@ faiss-cpu
 langchain 
 langchain-community 
 langchain-huggingface
+langchain-openai
+langchain-google-genai
